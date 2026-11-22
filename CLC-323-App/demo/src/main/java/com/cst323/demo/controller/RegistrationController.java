@@ -48,6 +48,22 @@ public class RegistrationController {
             return "Registration";
         }
 
+        if (!registrationModel.getPassword().equals(registrationModel.getConfirmPassword())) {
+            bindingResult.rejectValue("confirmPassword", "confirmPassword.mismatch",
+                    "Passwords do not match.");
+            model.addAttribute("title", "Registration Form");
+            log.warn("registration refused: passwords do not match");
+            return "Registration";
+        }
+
+        if (registrationService.emailExists(registrationModel.getEmail())) {
+            bindingResult.rejectValue("email", "email.duplicate",
+                    "An account with this email already exists.");
+            model.addAttribute("title", "Registration Form");
+            log.warn("registration refused: email already in use");
+            return "Registration";
+        }
+
         registrationService.registerUser(registrationModel);
         log.info("exiting completeRegistration method without issue");
         return "redirect:/login";

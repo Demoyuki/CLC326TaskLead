@@ -51,6 +51,11 @@ public class RegistrationService implements RegistrationServiceInterface, UserDe
     }
 
     @Override
+    public boolean emailExists(String email) {
+        return email != null && repo.existsByEmail(email);
+    }
+
+    @Override
     public void deleteUser(UserEntity user){
         log.info("entering deleteUser method");
         repo.deleteById(user.getId());

@@ -1,9 +1,12 @@
 
 package com.cst323.demo.model;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+
+import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class TaskModel {
@@ -11,14 +14,14 @@ public class TaskModel {
     private Long id;
 
     @NotNull(message = "Title required")
-    @Size(min = 1, max = 20, message = "Title must be between 1 and 20 characters")
+    @Size(min = 1, max = 100, message = "Title must be between 1 and 100 characters")
     private String title;
 
     @NotNull(message = "Description required")
     private String description;
 
     @NotNull(message = "Priority required")
-    @Size(min = 1, max = 20, message = "Priority must be between 1 and 20 characters")
+    @Pattern(regexp = "Low|Medium|High", message = "Priority must be Low, Medium, or High")
     private String priority;
 
     @NotNull(message = "A person must be assigned")
@@ -26,7 +29,13 @@ public class TaskModel {
     private String fullName;
 
     @NotNull(message = "Date required")
-    private LocalDateTime dueDate;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate dueDate;
+
+    @NotNull(message = "Progress status required")
+    @Pattern(regexp = "Not Started|In Progress|Completed",
+            message = "Status must be Not Started, In Progress, or Completed")
+    private String status = "Not Started";
 
     public Long getId() {
         return id;
@@ -68,11 +77,19 @@ public class TaskModel {
         this.fullName = fullName;
     }
 
-    public LocalDateTime getDueDate() {
+    public LocalDate getDueDate() {
         return dueDate;
     }
 
-    public void setDueDate(LocalDateTime dueDate) {
+    public void setDueDate(LocalDate dueDate) {
         this.dueDate = dueDate;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

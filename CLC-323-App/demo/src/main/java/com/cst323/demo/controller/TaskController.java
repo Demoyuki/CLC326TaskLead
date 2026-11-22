@@ -23,9 +23,11 @@ public class TaskController {
     private final static Logger log = LoggerFactory.getLogger(TaskController.class);
 
     @GetMapping("/")
-    public String showTasks(Model model){
+    public String showTasks(@RequestParam(name = "sort", required = false) String sort,
+                            Model model){
         log.info("entering the showTasks method");
-        model.addAttribute("tasks", taskService.showAll());
+        model.addAttribute("tasks", taskService.showAll(sort));
+        model.addAttribute("sort", sort);
         log.info("exiting the showTasks method");
         return "TaskList";
     }
@@ -53,6 +55,14 @@ public class TaskController {
         taskService.createTask(taskModel);
         log.info("exiting the addTask method");
         return "redirect:/Tasks/";
+    }
+
+    @GetMapping("/{id}")
+    public String viewTask(@PathVariable("id") long id, Model model){
+        log.info("entering the viewTask method");
+        model.addAttribute("task", taskService.getTask(id));
+        log.info("exiting the viewTask method");
+        return "TaskDetails";
     }
 
     @GetMapping("/{id}/edit")

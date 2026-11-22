@@ -162,6 +162,30 @@
                   th:errors="*{password}"
                 ></div>
               </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="confirmPassword">
+                  Confirm Password
+                  <span class="required-marker">*</span>
+                </label>
+
+                <input
+                  class="form-control"
+                  id="confirmPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  maxlength="32"
+                  required
+                  th:field="*{confirmPassword}"
+                  th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                />
+
+                <div
+                  class="invalid-feedback"
+                  th:if="${#fields.hasErrors('confirmPassword')}"
+                  th:errors="*{confirmPassword}"
+                ></div>
+              </div>
             </div>
 
             <div class="d-grid d-sm-flex gap-2 mt-4">

@@ -48,7 +48,7 @@
                 class="form-control"
                 id="title"
                 type="text"
-                maxlength="20"
+                maxlength="100"
                 required
                 th:field="*{title}"
                 th:classappend="${#fields.hasErrors('title')}
@@ -129,7 +129,7 @@
                 <input
                   class="form-control"
                   id="dueDate"
-                  type="datetime-local"
+                  type="date"
                   required
                   th:field="*{dueDate}"
                   th:classappend="${#fields.hasErrors('dueDate')}
@@ -140,6 +140,32 @@
                   class="invalid-feedback"
                   th:if="${#fields.hasErrors('dueDate')}"
                   th:errors="*{dueDate}"
+                ></div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="status">
+                  Progress Status
+                  <span class="required-marker">*</span>
+                </label>
+
+                <select
+                  class="form-select"
+                  id="status"
+                  required
+                  th:field="*{status}"
+                  th:classappend="${#fields.hasErrors('status')}
+                                            ? 'is-invalid'"
+                >
+                  <option value="Not Started">Not Started</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+
+                <div
+                  class="invalid-feedback"
+                  th:if="${#fields.hasErrors('status')}"
+                  th:errors="*{status}"
                 ></div>
               </div>
             </div>

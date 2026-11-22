@@ -54,6 +54,22 @@
         </a>
       </div>
 
+      <div class="d-flex justify-content-end align-items-center gap-2 mb-2">
+        <span class="text-secondary">Sort by:</span>
+        <a
+          class="btn btn-sm btn-outline-secondary"
+          th:classappend="${sort != 'priority'} ? 'active'"
+          th:href="@{/Tasks/}"
+          >Due Date</a
+        >
+        <a
+          class="btn btn-sm btn-outline-secondary"
+          th:classappend="${sort == 'priority'} ? 'active'"
+          th:href="@{/Tasks/(sort='priority')}"
+          >Priority</a
+        >
+      </div>
+
       <section class="task-table-card shadow-sm">
         <div class="table-responsive">
           <table class="table table-striped table-hover align-middle">
@@ -63,6 +79,7 @@
                 <th scope="col">Task Taker</th>
                 <th scope="col">Description</th>
                 <th scope="col">Priority</th>
+                <th scope="col">Status</th>
                 <th scope="col">Due Date</th>
                 <th scope="col">Actions</th>
               </tr>
@@ -70,7 +87,7 @@
 
             <tbody>
               <tr th:if="${#lists.isEmpty(tasks)}">
-                <td colspan="6" class="text-center text-secondary py-5">
+                <td colspan="7" class="text-center text-secondary py-5">
                   No tasks have been created. Select Create Task to add one.
                 </td>
               </tr>
@@ -100,14 +117,22 @@
                   </span>
                 </td>
 
-                <td th:text="${task.dueDate}">2027-01-01T12:00</td>
+                <td th:text="${task.status}">Not Started</td>
+
+                <td th:text="${task.dueDate}">2027-01-01</td>
                 <td>
                   <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/Tasks/{id}(id=${task.id})}">View</a>
                     <a class="btn btn-sm btn-outline-primary" th:href="@{/Tasks/{id}/edit(id=${task.id})}">Edit</a>
-                    <form th:action="@{/Tasks/{id}/delete(id=${task.id})}" method="post"
-                          onsubmit="return confirm('Delete this task permanently?');">
-                      <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
-                    </form>
+                    <button
+                      class="btn btn-sm btn-outline-danger"
+                      type="button"
+                      data-bs-toggle="modal"
+                      data-bs-target="#deleteModal"
+                      th:attr="data-task-title=${task.title},data-delete-url=@{/Tasks/{id}/delete(id=${task.id})}"
+                    >
+                      Delete
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -117,6 +142,52 @@
       </section>
     </main>
 
+    <div
+      class="modal fade"
+      id="deleteModal"
+      tabindex="-1"
+      aria-labelledby="deleteModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-body text-center p-4">
+            <h2 class="h4 fw-bold" id="deleteModalLabel">Delete Task?</h2>
+
+            <p class="mb-4">
+              Are you sure you want to delete
+              "<span id="deleteTaskTitle"></span>"?
+            </p>
+
+            <form id="deleteForm" method="post" th:action="@{/Tasks/0/delete}">
+              <button class="btn btn-danger" type="submit">Delete Task</button>
+              <button
+                class="btn btn-outline-secondary"
+                type="button"
+                data-bs-dismiss="modal"
+              >
+                Cancel
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const deleteModal = document.getElementById("deleteModal");
+
+      deleteModal.addEventListener("show.bs.modal", function (event) {
+        const button = event.relatedTarget;
+
+        document.getElementById("deleteTaskTitle").textContent =
+          button.getAttribute("data-task-title");
+
+        document
+          .getElementById("deleteForm")
+          .setAttribute("action", button.getAttribute("data-delete-url"));
+      });
+    </script>
   </body>
 </html>

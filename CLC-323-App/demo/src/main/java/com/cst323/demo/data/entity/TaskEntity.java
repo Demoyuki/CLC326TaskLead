@@ -1,6 +1,7 @@
 
 package com.cst323.demo.data.entity;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
@@ -19,6 +20,10 @@ public class TaskEntity {
     @Column(name = "task_id")
     private long id;
 
+    // Owner of the task: the Users.user_id of the person who created it.
+    @Column(name = "user_id")
+    private long userId;
+
     @Column(name = "full_name")
     private String fullName;
 
@@ -32,7 +37,11 @@ public class TaskEntity {
     private String priority;
 
     @Column(name = "due_date")
-    private LocalDateTime dueDate;
+    private LocalDate dueDate;
+
+    // Not Started, In Progress, or Completed
+    @Column(name = "status")
+    private String status;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
@@ -80,12 +89,28 @@ public class TaskEntity {
         this.priority = priority;
     }
 
-    public LocalDateTime getDueDate() {
+    public long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(long userId) {
+        this.userId = userId;
+    }
+
+    public LocalDate getDueDate() {
         return dueDate;
     }
 
-    public void setDueDate(LocalDateTime dueDate) {
+    public void setDueDate(LocalDate dueDate) {
         this.dueDate = dueDate;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public LocalDateTime getUpdatedAt() {
