@@ -11,6 +11,7 @@ import com.cst323.demo.data.entity.TaskEntity;
 
 public interface TaskRepo extends JpaRepository<TaskEntity, Long> {
 
+    List<TaskEntity> findByUserId(long userId);
     // Only this user's tasks, earliest due date first.
     List<TaskEntity> findByUserIdOrderByDueDateAsc(long userId);
 

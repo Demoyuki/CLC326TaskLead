@@ -2,6 +2,7 @@ package com.cst323.demo.business;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -49,6 +50,28 @@ public class TaskService implements TaskServiceInterface {
         return user.getId();
     }
 
+    /**
+     * Checks whether the signed-in account has the project manager role.
+     */
+    private boolean isProjectManager() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null || !auth.isAuthenticated()) {
+            return false;
+        }
+
+        UserEntity user = userRepo.findByEmail(auth.getName());
+
+        if (user == null || user.getRole() == null) {
+            return false;
+        }
+
+        String role = user.getRole().trim().toUpperCase().replace(" ", "_");
+
+        return role.equals("PROJECT_MANAGER")
+                || role.equals("ROLE_PROJECT_MANAGER");
+    }
+
     /** Finds a task only if it belongs to the signed-in user. */
     private TaskEntity findOwnedTask(long id) {
         return repo.findByIdAndUserId(id, currentUserId())
@@ -68,20 +91,71 @@ public class TaskService implements TaskServiceInterface {
         return model;
     }
 
+    private int priorityRank(String priority) {
+        if ("High".equalsIgnoreCase(priority)) {
+            return 1;
+        }
+
+        if ("Medium".equalsIgnoreCase(priority)) {
+            return 2;
+        }
+
+        if ("Low".equalsIgnoreCase(priority)) {
+            return 3;
+        }
+
+        return 4;
+    }
+
     @Override
-    public List<TaskModel> showAll(String sort) {
+    public List<TaskModel> showAll(String sort, String direction) {
         log.info("Entering showAll method");
 
-        long userId = currentUserId();
-        List<TaskEntity> tasks = "priority".equalsIgnoreCase(sort)
-                ? repo.findByUserIdOrderByPriority(userId)
-                : repo.findByUserIdOrderByDueDateAsc(userId);
+        List<TaskEntity> tasks;
+
+        if (isProjectManager()) {
+            tasks = repo.findAll();
+        } else {
+            tasks = repo.findByUserId(currentUserId());
+        }
+
+        Comparator<TaskEntity> comparator;
+
+        if ("priority".equalsIgnoreCase(sort)) {
+            comparator = Comparator.comparingInt(
+                    task -> priorityRank(task.getPriority()));
+        } else {
+            comparator = Comparator.comparing(
+                    TaskEntity::getDueDate,
+                    Comparator.nullsLast(Comparator.naturalOrder()));
+        }
+
+        if ("desc".equalsIgnoreCase(direction)) {
+            comparator = comparator.reversed();
+        }
+
+        tasks.sort(comparator);
 
         List<TaskModel> displayList = new ArrayList<>();
+
         tasks.forEach(item -> displayList.add(toModel(item)));
 
         log.info("Exiting showAll method");
+
         return displayList;
+    }
+
+    @Override
+    public boolean canEditTask(long taskId) {
+        try {
+            findOwnedTask(taskId);
+            return true;
+        } catch (ResponseStatusException ex) {
+            if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
+                return false;
+            }
+            throw ex;
+        }
     }
 
     @Override
@@ -112,6 +186,24 @@ public class TaskService implements TaskServiceInterface {
         TaskEntity entity = findOwnedTask(id);
 
         log.info("Exiting getTask for id={}", id);
+        return toModel(entity);
+    }
+
+    @Override
+    public TaskModel getTaskForViewing(long id) {
+        log.info("Entering getTaskForViewing for id={}", id);
+
+        TaskEntity entity;
+
+        if (isProjectManager()) {
+            entity = repo.findById(id)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Task not found"));
+        } else {
+            entity = findOwnedTask(id);
+        }
+
+        log.info("Exiting getTaskForViewing for id={}", id);
         return toModel(entity);
     }
 

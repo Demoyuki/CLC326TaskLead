@@ -24,10 +24,10 @@ public class RegistrationModel {
 	private String role;
 
 	@NotNull(message="Password is required a field")
-	@Size(min=1, max=32, message="Password must be between 1 & 32 characters")
+	@Size(min=8, max=32, message="Password must be between 8 & 32 characters")
 	private String password;
 	@NotNull(message="Please confirm the password")
-	@Size(min=1, max=32, message="Confirm password must be between 1 & 32 characters")
+	@Size(min=8, max=32, message="Confirm password must be between 8 & 32 characters")
 	private String confirmPassword;
 
 	@NotNull(message="Add a date")

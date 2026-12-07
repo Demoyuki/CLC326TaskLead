@@ -18,6 +18,7 @@ public class TaskModel {
     private String title;
 
     @NotNull(message = "Description required")
+    @Size(min = 1, max = 500, message = "Description must be between 1 and 500 characters")
     private String description;
 
     @NotNull(message = "Priority required")
