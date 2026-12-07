@@ -1,193 +1,172 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Tasks | Cloud Task Manager</title>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
+  <title>Tasks | Cloud Task Manager</title>
 
-    <link rel="stylesheet" th:href="@{/navbar.css}" />
-    <link rel="stylesheet" th:href="@{/basic.css}" />
-  </head>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
 
-  <body>
-    <div th:replace="~{fragments/Navbar :: navbar('tasks')}"></div>
+  <link rel="stylesheet" th:href="@{/navbar.css}" />
+  <link rel="stylesheet" th:href="@{/basic.css}" />
+</head>
 
-    <main class="container py-5">
-      <div
-        class="alert alert-success alert-dismissible fade show"
-        role="alert"
-        th:if="${successMessage}"
-      >
-        <span th:text="${successMessage}">
-          The task was saved successfully.
-        </span>
+<body>
+  <div th:replace="~{fragments/Navbar :: navbar('tasks')}"></div>
 
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="alert"
-          aria-label="Close"
-        ></button>
+  <main class="container py-5">
+    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${successMessage}">
+      <span th:text="${successMessage}">
+        The task was saved successfully.
+      </span>
+
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+      <div>
+        <p class="hero-eyebrow mb-2">Task workspace</p>
+        <h1 class="h2 fw-bold mb-1">Tasks</h1>
+        <p class="text-secondary mb-0">
+          Review priorities, deadlines, and assigned work.
+        </p>
       </div>
 
-      <div
-        class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4"
-      >
-        <div>
-          <p class="hero-eyebrow mb-2">Task workspace</p>
+      <a class="btn btn-primary btn-lg" th:href="@{/Tasks/AddTask}">
+        Create Task
+      </a>
+    </div>
 
-          <h1 class="h2 fw-bold mb-1">Tasks</h1>
+    <!-- Sorting options -->
 
-          <p class="text-secondary mb-0">
-            Review priorities, deadlines, and assigned work.
+    <div class="d-flex justify-content-end align-items-center gap-2 mb-2">
+      <span class="text-secondary">Sort by:</span>
+
+      <a class="btn btn-sm" th:classappend="${sort == 'dueDate'} ? ' btn-primary' : ' btn-outline-primary'"
+        th:href="@{/Tasks/(sort='dueDate',direction=${sort == 'dueDate' and direction == 'asc' ? 'desc' : 'asc'})}">
+        Due Date
+        <span th:if="${sort == 'dueDate'}" th:text="${direction == 'asc' ? '↑' : '↓'}"></span>
+      </a>
+
+      <a class="btn btn-sm" th:classappend="${sort == 'priority'} ? ' btn-primary' : ' btn-outline-primary'"
+        th:href="@{/Tasks/(sort='priority',direction=${sort == 'priority' and direction == 'asc' ? 'desc' : 'asc'})}">
+        Priority
+        <span th:if="${sort == 'priority'}" th:text="${direction == 'asc' ? '↑' : '↓'}"></span>
+      </a>
+    </div>
+
+
+    <section class="task-table-card shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">Task Taker</th>
+              <th scope="col">Description</th>
+              <th scope="col">Priority</th>
+              <th scope="col">Status</th>
+              <th scope="col">Due Date</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr th:if="${#lists.isEmpty(tasks)}">
+              <td colspan="7" class="text-center text-secondary py-5">
+                No tasks have been created. Select Create Task to add one.
+              </td>
+            </tr>
+
+            <tr th:each="task : ${tasks}">
+              <td class="fw-semibold" th:text="${task.title}">Task title</td>
+              <td class="fw-semibold" th:text="${task.fullName}">Name</td>
+
+              <td class="task-description text-secondary" th:text="${task.description}">
+                Task description
+              </td>
+
+              <td>
+                <span class="priority-badge" th:classappend="${task.priority == 'High'
+                        ? ' priority-high'
+                        : (task.priority == 'Medium'
+                        ? ' priority-medium'
+                        : ' priority-low')}" th:text="${task.priority}">
+                  Medium
+                </span>
+              </td>
+
+              <td th:text="${task.status}">Not Started</td>
+              <td th:text="${task.dueDate}">2027-01-01</td>
+
+              <td>
+                <div class="d-flex gap-2">
+                  <a class="btn btn-sm btn-outline-secondary" th:href="@{/Tasks/{id}(id=${task.id})}">
+                    View
+                  </a>
+
+                  <a class="btn btn-sm btn-outline-primary" th:if="${editableTaskIds.contains(task.id)}"
+                    th:href="@{/Tasks/{id}/edit(id=${task.id})}">
+                    Edit
+                  </a>
+
+                  <button class="btn btn-sm btn-outline-danger" type="button"
+                    th:if="${editableTaskIds.contains(task.id)}" data-bs-toggle="modal" data-bs-target="#deleteModal"
+                    th:attr="data-task-title=${task.title},data-delete-url=@{/Tasks/{id}/delete(id=${task.id})}">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Delete confirmation modal -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <h2 class="h4 fw-bold" id="deleteModalLabel">Delete Task?</h2>
+
+          <p class="mb-4">
+            Are you sure you want to delete
+            "<span id="deleteTaskTitle"></span>"?
           </p>
-        </div>
 
-        <a class="btn btn-primary btn-lg" th:href="@{/Tasks/AddTask}">
-          Create Task
-        </a>
-      </div>
+          <form id="deleteForm" method="post" th:action="@{/Tasks/0/delete}">
+            <button class="btn btn-danger" type="submit">Delete Task</button>
 
-      <div class="d-flex justify-content-end align-items-center gap-2 mb-2">
-        <span class="text-secondary">Sort by:</span>
-        <a
-          class="btn btn-sm btn-outline-secondary"
-          th:classappend="${sort != 'priority'} ? 'active'"
-          th:href="@{/Tasks/}"
-          >Due Date</a
-        >
-        <a
-          class="btn btn-sm btn-outline-secondary"
-          th:classappend="${sort == 'priority'} ? 'active'"
-          th:href="@{/Tasks/(sort='priority')}"
-          >Priority</a
-        >
-      </div>
-
-      <section class="task-table-card shadow-sm">
-        <div class="table-responsive">
-          <table class="table table-striped table-hover align-middle">
-            <thead>
-              <tr>
-                <th scope="col">Title</th>
-                <th scope="col">Task Taker</th>
-                <th scope="col">Description</th>
-                <th scope="col">Priority</th>
-                <th scope="col">Status</th>
-                <th scope="col">Due Date</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              <tr th:if="${#lists.isEmpty(tasks)}">
-                <td colspan="7" class="text-center text-secondary py-5">
-                  No tasks have been created. Select Create Task to add one.
-                </td>
-              </tr>
-
-              <tr th:each="task : ${tasks}">
-                <td class="fw-semibold" th:text="${task.title}">Task title</td>
-                <td class="fw-semibold" th:text="${task.fullName}"> name</td>
-
-                <td
-                  class="task-description text-secondary"
-                  th:text="${task.description}"
-                >
-                  Task description
-                </td>
-
-                <td>
-                  <span
-                          class="priority-badge"
-                          th:classappend="${task.priority == 'High'
-                          ? ' priority-high'
-                          : (task.priority == 'Medium'
-                          ? ' priority-medium'
-                          : ' priority-low')}"
-                          th:text="${task.priority}"
-                  >
-                    Medium
-                  </span>
-                </td>
-
-                <td th:text="${task.status}">Not Started</td>
-
-                <td th:text="${task.dueDate}">2027-01-01</td>
-                <td>
-                  <div class="d-flex gap-2">
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/Tasks/{id}(id=${task.id})}">View</a>
-                    <a class="btn btn-sm btn-outline-primary" th:href="@{/Tasks/{id}/edit(id=${task.id})}">Edit</a>
-                    <button
-                      class="btn btn-sm btn-outline-danger"
-                      type="button"
-                      data-bs-toggle="modal"
-                      data-bs-target="#deleteModal"
-                      th:attr="data-task-title=${task.title},data-delete-url=@{/Tasks/{id}/delete(id=${task.id})}"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-
-    <div
-      class="modal fade"
-      id="deleteModal"
-      tabindex="-1"
-      aria-labelledby="deleteModalLabel"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-body text-center p-4">
-            <h2 class="h4 fw-bold" id="deleteModalLabel">Delete Task?</h2>
-
-            <p class="mb-4">
-              Are you sure you want to delete
-              "<span id="deleteTaskTitle"></span>"?
-            </p>
-
-            <form id="deleteForm" method="post" th:action="@{/Tasks/0/delete}">
-              <button class="btn btn-danger" type="submit">Delete Task</button>
-              <button
-                class="btn btn-outline-secondary"
-                type="button"
-                data-bs-dismiss="modal"
-              >
-                Cancel
-              </button>
-            </form>
-          </div>
+            <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">
+              Cancel
+            </button>
+          </form>
         </div>
       </div>
     </div>
+  </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-      const deleteModal = document.getElementById("deleteModal");
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-      deleteModal.addEventListener("show.bs.modal", function (event) {
-        const button = event.relatedTarget;
+  <script>
+    const deleteModal = document.getElementById("deleteModal");
 
-        document.getElementById("deleteTaskTitle").textContent =
-          button.getAttribute("data-task-title");
+    deleteModal.addEventListener("show.bs.modal", function (event) {
+      const button = event.relatedTarget;
 
-        document
-          .getElementById("deleteForm")
-          .setAttribute("action", button.getAttribute("data-delete-url"));
-      });
-    </script>
-  </body>
+      document.getElementById("deleteTaskTitle").textContent =
+        button.getAttribute("data-task-title");
+
+      document
+        .getElementById("deleteForm")
+        .setAttribute("action", button.getAttribute("data-delete-url"));
+    });
+  </script>
+</body>
+
 </html>

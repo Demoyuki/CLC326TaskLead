@@ -1,5 +1,7 @@
+
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
   <body>
     <nav
       class="navbar navbar-expand-lg navbar-dark app-navbar"
@@ -24,8 +26,7 @@
           <div class="navbar-nav ms-auto gap-lg-1 py-2 py-lg-0">
             <a
               class="nav-link"
-              th:classappend="${activePage == 'home'}
-                                    ? ' active' : ''"
+              th:classappend="${activePage == 'home'} ? ' active' : ''"
               th:href="@{/}"
             >
               Home
@@ -33,8 +34,7 @@
 
             <a
               class="nav-link"
-              th:classappend="${activePage == 'tasks'}
-                                    ? ' active' : ''"
+              th:classappend="${activePage == 'tasks'} ? ' active' : ''"
               th:href="@{/Tasks/}"
             >
               Tasks
@@ -42,8 +42,7 @@
 
             <a
               class="nav-link"
-              th:classappend="${activePage == 'create-task'}
-                                    ? ' active' : ''"
+              th:classappend="${activePage == 'create-task'} ? ' active' : ''"
               th:href="@{/Tasks/AddTask}"
             >
               Create Task
@@ -51,8 +50,7 @@
 
             <a
               class="nav-link"
-              th:classappend="${activePage == 'login'}
-                                    ? ' active' : ''"
+              th:classappend="${activePage == 'login'} ? ' active' : ''"
               th:if="${!currentUserAuthenticated}"
               th:href="@{/login}"
             >
@@ -61,15 +59,34 @@
 
             <a
               class="nav-link"
-              th:classappend="${activePage == 'register'}
-                                    ? ' active' : ''"
+              th:classappend="${activePage == 'register'} ? ' active' : ''"
               th:if="${!currentUserAuthenticated}"
               th:href="@{/register/}"
             >
               Register
             </a>
-            <form th:if="${currentUserAuthenticated}" th:action="@{/logout}" method="post" class="d-flex ms-lg-2">
-              <button type="submit" class="btn btn-outline-light btn-sm my-1">Log Out</button>
+
+            <!-- Signed-in user welcome message -->
+            <span
+                th:if="${currentUserAuthenticated}"
+                class="nav-link text-light"
+            >
+               Welcome, <strong th:text="${currentUserEmail}">User</strong>!
+            </span>
+
+            <!-- Logout button -->
+            <form
+              th:if="${currentUserAuthenticated}"
+              th:action="@{/logout}"
+              method="post"
+              class="d-flex ms-lg-2"
+            >
+              <button
+                type="submit"
+                class="btn btn-outline-light btn-sm my-1"
+              >
+                Log Out
+              </button>
             </form>
           </div>
         </div>
